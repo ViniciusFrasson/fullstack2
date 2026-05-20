@@ -25,5 +25,12 @@ import java.util.UUID;
 */
 @Repository
 public interface TasklistRepository extends JpaRepository<TasklistEntity, UUID> {
-    
+
+    java.util.List<TasklistEntity> findAllByOwnerIdOrderByCreatedAtAsc(UUID ownerId);
+
+    java.util.Optional<TasklistEntity> findByIdAndOwnerId(UUID id, UUID ownerId);
+
+    boolean existsByOwnerIdAndNameIgnoreCase(UUID ownerId, String name);
+
+    boolean existsByOwnerIdAndNameIgnoreCaseAndIdNot(UUID ownerId, String name, UUID id);
 }

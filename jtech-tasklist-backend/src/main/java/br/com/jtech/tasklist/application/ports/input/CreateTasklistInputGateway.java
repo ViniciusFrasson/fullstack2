@@ -20,5 +20,11 @@ import br.com.jtech.tasklist.application.core.domains.Tasklist;
 * user angelo.vicente 
 */
 public interface CreateTasklistInputGateway {
+    /**
+     * @deprecated Prefer {@link #create(Tasklist, java.util.UUID)} which makes ownership explicit.
+     */
+    @Deprecated
     Tasklist create(Tasklist tasklist);
+
+    Tasklist create(Tasklist tasklist, java.util.UUID ownerId);
 }

@@ -14,6 +14,7 @@ package br.com.jtech.tasklist.config.usecases;
 
 import br.com.jtech.tasklist.adapters.output.CreateTasklistAdapter;
 import br.com.jtech.tasklist.application.core.usecases.CreateTasklistUseCase;
+import br.com.jtech.tasklist.application.ports.output.TasklistPersistenceOutputGateway;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -26,8 +27,9 @@ import org.springframework.context.annotation.Configuration;
 public class CreateTasklistUseCaseConfig {
 
     @Bean
-    public CreateTasklistUseCase useCase(CreateTasklistAdapter createTasklistAdapter) {
-        return new CreateTasklistUseCase(createTasklistAdapter);
+    public CreateTasklistUseCase useCase(CreateTasklistAdapter createTasklistAdapter,
+                                         TasklistPersistenceOutputGateway tasklistPersistence) {
+        return new CreateTasklistUseCase(createTasklistAdapter, tasklistPersistence);
      }
 
  }

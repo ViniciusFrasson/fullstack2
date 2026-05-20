@@ -6,42 +6,143 @@ spring:
     active: ${PROFILE:dev}
   datasource:
     driverClassName: org.postgresql.Driver
-    url: 
-      jdbc:postgresql://${DS_URL:localhost}:${DS_PORT:5432}/${DS_DATABASE:sansys_database}
+    url:
+      jdbc:postgresql://${DS_URL:localhost}:${DS_PORT:5432}/${DS_DATABASE:tasklist}
     password: ${DS_PASS:postgres}
     username: ${DS_USER:postgres}
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     show-sql: 'true'
     hibernate:
-      ddl-auto: none
+      ddl-auto: update
     generate-ddl: 'false'
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
 management:
   endpoints:
     web:
       exposure:
         include: '*'
 server:
-  port: ${PORT:0}
+  port: ${PORT:8080}
   forward-headers-strategy: framework
 logging:
   level:
     root: info
     org.springframework.web: info
+    org.springframework.security: info
     br.com.jtech.tasklist: debug
   file:
     name: ./logs/${spring.application.name}.log
 springdoc:
   api-docs:
-    groups:
-      enabled: 'true'
-    path: /doc/tasklist/v3/api-documents
+    enabled: true
+    path: /v3/api-docs
   swagger-ui:
-    enabled: 'true'
-    path: /doc/tasklist/v1/api.html
+    enabled: true
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+  packages-to-scan: br.com.jtech.tasklist.adapters.input.controllers
 api:
   version: v1
-  description: Description here
+  description: JTech TaskList Multi-user API
   url:
+    local: http://localhost:${server.port:8080}
     homologation: http://${HOMOLOGATION_SERVER:172.30.1.24}:${HOMOLOGATION_PORT:8081}
     production: ${PRODUCTION_URI:http://${spring.application.name}.jtech.com.br}
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:Q2hhbmdlTWVQbGVhc2VfSlRlY2hUYXNrTGlzdF9TZWNyZXRfMjAyNl9fX19fX19fX18=}
+    access-token-ttl-minutes: ${JWT_ACCESS_TTL:30}
+    refresh-token-ttl-days: ${JWT_REFRESH_TTL:7}
+    issuer: jtech-tasklist
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:4173,http://localhost:3000}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    driverClassName: org.postgresql.Driver
+    url: jdbc:postgresql://${DS_URL:localhost}:${DS_PORT:5432}/${DS_DATABASE:tasklist}
+    username: ${DS_USER:postgres}
+    password: ${DS_PASS:postgres}
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    driverClassName: org.h2.Driver
+    url: jdbc:h2:mem:tasklist-local;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false
+    username: sa
+    password:
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+---
+spring:
+  config:
+    activate:
+      on-profile: hml
+  datasource:
+    driverClassName: org.postgresql.Driver
+    url: jdbc:postgresql://${HOMOLOGATION_DS_URL:172.30.1.24}:${HOMOLOGATION_DS_PORT:5432}/${HOMOLOGATION_DB:tasklist}
+    username: ${HOMOLOGATION_DS_USER:postgres}
+    password: ${HOMOLOGATION_DS_PASS:postgres}
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    driverClassName: org.postgresql.Driver
+    url: jdbc:postgresql://${PRODUCTION_DS_URL}:${PRODUCTION_DS_PORT:5432}/${PRODUCTION_DB:tasklist}
+    username: ${PRODUCTION_DS_USER}
+    password: ${PRODUCTION_DS_PASS}
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+logging:
+  level:
+    root: warn
+    br.com.jtech.tasklist: info
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    driverClassName: org.h2.Driver
+    url: jdbc:h2:mem:tasklist-test;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false
+    username: sa
+    password:
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    show-sql: false
+    hibernate:
+      ddl-auto: create-drop

@@ -16,6 +16,7 @@ import br.com.jtech.tasklist.adapters.input.protocols.TasklistRequest;
 import br.com.jtech.tasklist.adapters.output.repositories.entities.TasklistEntity;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.List;
 
@@ -34,6 +35,10 @@ import java.util.List;
 public class Tasklist {
 
     private String id;
+    private String name;
+    private UUID ownerId;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 
     public static List<Tasklist> of(List<TasklistEntity> entities) {
         return entities.stream().map(Tasklist::of).toList();
@@ -41,19 +46,28 @@ public class Tasklist {
 
     public TasklistEntity toEntity() {
         return TasklistEntity.builder()
-            .id(UUID.fromString(getId()))
+            .id(id != null ? UUID.fromString(id) : null)
+            .name(name)
+            .ownerId(ownerId)
+            .createdAt(createdAt)
+            .updatedAt(updatedAt)
             .build();
      }
 
     public static Tasklist of(TasklistEntity entity) {
         return Tasklist.builder()
-            .id(entity.getId().toString())
+            .id(entity.getId() != null ? entity.getId().toString() : null)
+            .name(entity.getName())
+            .ownerId(entity.getOwnerId())
+            .createdAt(entity.getCreatedAt())
+            .updatedAt(entity.getUpdatedAt())
             .build();
      }
 
     public static Tasklist of(TasklistRequest request) {
         return Tasklist.builder()
             .id(request.getId())
+            .name(request.getName())
             .build();
      }
  }

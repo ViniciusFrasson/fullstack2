@@ -23,7 +23,9 @@ import lombok.NoArgsConstructor;
 import org.springframework.beans.BeanUtils;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 /**
 * class TasklistResponse 
@@ -38,12 +40,24 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class TasklistResponse implements Serializable {
     private String id;
+    private String name;
+    private UUID ownerId;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
     List<TasklistResponse> responses;
 
     public static TasklistResponse of(Tasklist tasklist) {
         return TasklistResponse.builder()
                 .id(tasklist.getId())
+                .name(tasklist.getName())
+                .ownerId(tasklist.getOwnerId())
+                .createdAt(tasklist.getCreatedAt())
+                .updatedAt(tasklist.getUpdatedAt())
                 .build();
+    }
+
+    public static List<TasklistResponse> ofDomains(List<Tasklist> tasklists) {
+        return tasklists.stream().map(TasklistResponse::of).toList();
     }
 
     public static TasklistResponse of(List<TasklistEntity> entities) {
@@ -56,6 +70,9 @@ public class TasklistResponse implements Serializable {
     public static TasklistResponse of(TasklistEntity entity) {
         var response = new TasklistResponse();
         BeanUtils.copyProperties(entity, response);
+        if (entity.getId() != null) {
+            response.setId(entity.getId().toString());
+        }
         return response;
     }
 }

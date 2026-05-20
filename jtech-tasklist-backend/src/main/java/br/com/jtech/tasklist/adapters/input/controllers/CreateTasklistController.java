@@ -14,9 +14,13 @@
 package br.com.jtech.tasklist.adapters.input.controllers;
 
 import br.com.jtech.tasklist.adapters.input.protocols.TasklistRequest;
+import br.com.jtech.tasklist.adapters.input.protocols.TasklistResponse;
 import br.com.jtech.tasklist.application.ports.input.CreateTasklistInputGateway;
+import br.com.jtech.tasklist.config.infra.security.AuthenticatedUser;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,8 +41,10 @@ public class CreateTasklistController {
     private final CreateTasklistInputGateway createTasklistInputGateway;
 
     @PostMapping
-    public ResponseEntity<Void> create(@RequestBody TasklistRequest request) {
-        createTasklistInputGateway.create(of(request));
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<TasklistResponse> create(@AuthenticationPrincipal AuthenticatedUser user,
+                                                    @Valid @RequestBody TasklistRequest request) {
+        var created = createTasklistInputGateway.create(of(request), user.getId());
+        return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
+                .body(TasklistResponse.of(created));
      }
  }

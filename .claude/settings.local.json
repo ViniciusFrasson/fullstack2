@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"C:\\\\Projetos\\\\JTech\\\\fullstack2\\\\jtech-tasklist-backend\" -Recurse -Directory)",
+      "Bash(Select-Object FullName)",
+      "Bash(Get-ChildItem -Path \"jtech-tasklist-frontend\" -Force)",
+      "PowerShell(head -40)",
+      "Bash(Get-ChildItem -Path \"c:\\\\Projetos\\\\JTech\\\\fullstack2\" -Directory)",
+      "Bash(Select-Object Name)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Projetos\\\\JTech\\\\fullstack2\" -Directory)"
+    ]
+  }
+}

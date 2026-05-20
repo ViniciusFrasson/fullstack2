@@ -1,4 +1,43 @@
-version: '3.0'
+version: '3.9'
+
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tasklist-postgres
+    environment:
+      POSTGRES_DB: ${DS_DATABASE:-tasklist}
+      POSTGRES_USER: ${DS_USER:-postgres}
+      POSTGRES_PASSWORD: ${DS_PASS:-postgres}
+    ports:
+      - "${DS_PORT:-5432}:5432"
+    volumes:
+      - tasklist-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DS_USER:-postgres} -d ${DS_DATABASE:-tasklist}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - dev-services
+
+  pgadmin:
+    image: dpage/pgadmin4:8
+    container_name: tasklist-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@jtech.com.br
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - dev-services
+
 networks:
   dev-services:
+    driver: bridge
+
+volumes:
+  tasklist-postgres-data:
